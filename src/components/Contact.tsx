@@ -2,13 +2,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   Check,
   Copy,
+  ExternalLink,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
-  ExternalLink,
 } from 'lucide-react';
-import { HOTEL_CONFIG } from '../config/hotel';
+import {
+  HOTEL_CONFIG,
+  buildWhatsAppLink,
+  isEmailConfigured,
+  isPhoneConfigured,
+  isWhatsAppConfigured,
+} from '../config/hotel';
 import { Reveal } from './Reveal';
 
 interface ContactProps {
@@ -30,6 +36,10 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
   const [preparedText, setPreparedText] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const hasWhatsApp = isWhatsAppConfigured();
+  const hasPhone = isPhoneConfigured();
+  const hasEmail = isEmailConfigured();
+
   useEffect(() => {
     if (presetVersion > 0 && presetMessage) {
       setMessage(presetMessage);
@@ -50,24 +60,17 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
 
     const digitsOnly = trimmedPhone.replace(/\D/g, '');
     if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-      nextErrors.phone = 'Please enter a valid phone number (10 to 15 digits).';
+      nextErrors.phone =
+        'Please enter a valid phone number (10 to 15 digits).';
     }
 
     if (trimmedMessage.length < 10) {
-      nextErrors.message = 'Please enter a brief enquiry message (at least 10 characters).';
+      nextErrors.message =
+        'Please enter a brief enquiry message (at least 10 characters).';
     }
 
     return nextErrors;
   };
-
-  const hasWhatsApp = Boolean(HOTEL_CONFIG.contact.whatsappDigits);
-  const hasPhone = Boolean(HOTEL_CONFIG.contact.phoneTel);
-  const hasEmail = Boolean(HOTEL_CONFIG.contact.emailAddress);
-
-  const buildWhatsAppUrl = (text: string) =>
-    hasWhatsApp
-      ? `https://wa.me/${HOTEL_CONFIG.contact.whatsappDigits}?text=${encodeURIComponent(text)}`
-      : null;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -80,7 +83,7 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
     }
 
     const formatted = [
-      `Enquiry for ${HOTEL_CONFIG.name}`,
+      `Enquiry for ${HOTEL_CONFIG.name} (${HOTEL_CONFIG.city})`,
       `Name: ${fullName.trim()}`,
       `Phone: ${phone.trim()}`,
       `Message: ${message.trim()}`,
@@ -89,7 +92,7 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
     setPreparedText(formatted);
     setCopied(false);
 
-    const waUrl = buildWhatsAppUrl(formatted);
+    const waUrl = buildWhatsAppLink(formatted);
     if (waUrl) {
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
@@ -100,11 +103,16 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
     try {
       await navigator.clipboard.writeText(preparedText);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);
     }
   };
+
+  const directWaUrl = buildWhatsAppLink(
+    `Hello ${HOTEL_CONFIG.name}, I would like to enquire about a stay in Aligarh.`
+  );
+  const preparedWaUrl = preparedText ? buildWhatsAppLink(preparedText) : null;
 
   return (
     <section
@@ -205,29 +213,32 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
             </div>
 
             <div className="mt-8">
-              {hasWhatsApp ? (
+              {directWaUrl ? (
                 <a
-                  href={`https://wa.me/${HOTEL_CONFIG.contact.whatsappDigits}?text=${encodeURIComponent('Hello Hotel Gulmarg, I would like to enquire about a stay.')}`}
+                  href={directWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-md border border-[#183D35] text-[#183D35] text-sm font-medium hover:bg-[#183D35] hover:text-[#F8F6F0] transition-colors duration-200 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                  WhatsApp Enquiry
+                  Chat on WhatsApp
                 </a>
               ) : (
-                <div className="p-4 rounded-lg bg-[#F8F6F0] border border-[#E9E1D3] text-xs leading-relaxed text-[#242824]/75">
-                  <span className="font-medium text-[#183D35] inline-flex items-center gap-1.5 mb-1">
-                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    WhatsApp Enquiry Setup
-                  </span>
+                <div className="p-4 sm:p-5 rounded-xl bg-[#F8F6F0] border border-[#E9E1D3] text-xs leading-relaxed text-[#242824]/75">
+                  <p className="font-medium text-[#183D35] inline-flex items-center gap-1.5 mb-1.5">
+                    <MessageCircle className="w-4 h-4 stroke-[1.7]" aria-hidden="true" />
+                    WhatsApp Number Pending Confirmation
+                  </p>
                   <p>
-                    Direct WhatsApp chat activates as soon as Hotel Gulmarg&apos;s
-                    confirmed number is added in{' '}
-                    <code className="font-mono text-[11px] bg-[#E9E1D3]/70 px-1 py-0.5 rounded">
+                    Add Hotel Gulmarg&apos;s verified WhatsApp number to{' '}
+                    <code className="font-mono text-[11px] bg-[#E9E1D3]/75 px-1.5 py-0.5 rounded">
+                      contact.whatsappDigits
+                    </code>{' '}
+                    in{' '}
+                    <code className="font-mono text-[11px] bg-[#E9E1D3]/75 px-1.5 py-0.5 rounded">
                       src/config/hotel.ts
-                    </code>
-                    .
+                    </code>{' '}
+                    to activate one-tap WhatsApp enquiries across every section.
                   </p>
                 </div>
               )}
@@ -235,14 +246,15 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
           </Reveal>
 
           {/* Enquiry Form Column */}
-          <Reveal delayMs={100} className="lg:col-span-7">
-            <div className="p-7 sm:p-10 rounded-xl bg-[#F8F6F0] border border-[#E9E1D3]">
-              <h3 className="font-serif text-2xl sm:text-[1.75rem] font-medium text-[#183D35] mb-2">
+          <Reveal delayMs={80} className="lg:col-span-7">
+            <div className="p-6 sm:p-10 rounded-xl bg-[#F8F6F0] border border-[#E9E1D3]">
+              <h3 className="font-serif text-2xl sm:text-[1.8rem] font-medium text-[#183D35] mb-2">
                 Send an Enquiry
               </h3>
               <p className="text-sm text-[#242824]/70 mb-7 leading-relaxed">
                 Complete the details below to prepare your enquiry message. No
-                messages are stored or falsely marked as delivered by this page.
+                enquiry is ever marked as sent unless delivered directly via
+                WhatsApp.
               </p>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -267,8 +279,10 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
                     }}
                     placeholder="Enter your full name"
                     aria-invalid={Boolean(errors.fullName)}
-                    aria-describedby={errors.fullName ? 'enquiry-name-error' : undefined}
-                    className="w-full px-4 py-3 rounded-md bg-[#FFFFFF] border border-[#E9E1D3] text-[#242824] placeholder:text-[#242824]/40 focus:outline-none focus:border-[#183D35] transition-colors text-sm sm:text-[15px]"
+                    aria-describedby={
+                      errors.fullName ? 'enquiry-name-error' : undefined
+                    }
+                    className="w-full min-h-[48px] px-4 py-3 rounded-md bg-[#FFFFFF] border border-[#E9E1D3] text-[#242824] placeholder:text-[#242824]/40 focus:outline-none focus:border-[#183D35] transition-colors text-sm sm:text-[15px]"
                   />
                   {errors.fullName && (
                     <p
@@ -302,8 +316,10 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
                     }}
                     placeholder="+91 98XXXXXXXX"
                     aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={errors.phone ? 'enquiry-phone-error' : undefined}
-                    className="w-full px-4 py-3 rounded-md bg-[#FFFFFF] border border-[#E9E1D3] text-[#242824] placeholder:text-[#242824]/40 focus:outline-none focus:border-[#183D35] transition-colors text-sm sm:text-[15px] tabular-nums"
+                    aria-describedby={
+                      errors.phone ? 'enquiry-phone-error' : undefined
+                    }
+                    className="w-full min-h-[48px] px-4 py-3 rounded-md bg-[#FFFFFF] border border-[#E9E1D3] text-[#242824] placeholder:text-[#242824]/40 focus:outline-none focus:border-[#183D35] transition-colors text-sm sm:text-[15px] tabular-nums"
                   />
                   {errors.phone && (
                     <p
@@ -355,20 +371,20 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
                 <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-4">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 cursor-pointer whitespace-nowrap"
                   >
                     <MessageCircle className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                     {hasWhatsApp ? 'Continue on WhatsApp' : 'Prepare Enquiry'}
                   </button>
-                  <span className="text-xs text-[#242824]/60">
+                  <span className="text-xs text-[#242824]/60 leading-relaxed">
                     {hasWhatsApp
-                      ? 'Opens your message in WhatsApp so you can send it directly.'
-                      : 'Prepares a ready-to-send message until the hotel phone number is confirmed.'}
+                      ? 'Opens your drafted message in WhatsApp so you can press send directly.'
+                      : 'Creates a ready-to-send enquiry draft while the hotel number is pending verification.'}
                   </span>
                 </div>
               </form>
 
-              {/* Transparent handoff panel — never claims backend delivery */}
+              {/* Transparent handoff panel — never claims fake backend delivery */}
               {preparedText && (
                 <div
                   role="status"
@@ -377,33 +393,46 @@ export function Contact({ presetMessage, presetVersion }: ContactProps) {
                   <p className="text-sm font-medium text-[#183D35] mb-1">
                     {hasWhatsApp
                       ? 'WhatsApp draft opened'
-                      : 'Enquiry message ready (not yet sent)'}
+                      : 'Enquiry draft ready (not yet sent)'}
                   </p>
                   <p className="text-xs text-[#242824]/75 mb-3 leading-relaxed">
                     {hasWhatsApp
-                      ? 'Please press send inside WhatsApp to deliver your message to Hotel Gulmarg. You can also copy the text below.'
-                      : 'No backend email service or confirmed WhatsApp number is connected yet. Copy this message to share directly with Hotel Gulmarg once their phone or WhatsApp number is added.'}
+                      ? 'Please review and press send inside WhatsApp to deliver your enquiry to Hotel Gulmarg. You can also copy the message below.'
+                      : 'No verified WhatsApp number or backend email service is connected yet. Copy this message to share directly once Hotel Gulmarg confirms their contact number.'}
                   </p>
-                  <pre className="p-3.5 rounded-md bg-[#F8F6F0] border border-[#E9E1D3] text-xs text-[#242824] whitespace-pre-wrap font-sans leading-relaxed mb-3">
+                  <pre className="p-3.5 rounded-md bg-[#F8F6F0] border border-[#E9E1D3] text-xs text-[#242824] whitespace-pre-wrap font-sans leading-relaxed mb-4">
                     {preparedText}
                   </pre>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#183D35] text-xs font-medium text-[#183D35] hover:bg-[#183D35] hover:text-[#F8F6F0] transition-colors cursor-pointer"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        Copy Message
-                      </>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {preparedWaUrl && (
+                      <a
+                        href={preparedWaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-md bg-[#183D35] text-xs font-medium text-[#F8F6F0] hover:bg-[#112D27] transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                        Open in WhatsApp
+                      </a>
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-md border border-[#183D35] text-xs font-medium text-[#183D35] hover:bg-[#183D35] hover:text-[#F8F6F0] transition-colors cursor-pointer"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          Copy Message
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

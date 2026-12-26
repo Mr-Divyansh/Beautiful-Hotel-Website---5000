@@ -59,21 +59,29 @@ export function Location() {
               </div>
             </div>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={HOTEL_CONFIG.directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 whitespace-nowrap"
+              >
+                Get Directions
+                <ExternalLink className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+              </a>
               <a
                 href={HOTEL_CONFIG.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3.5 rounded-md border border-[#183D35]/35 text-[#183D35] text-sm font-medium hover:border-[#183D35] hover:bg-[#E9E1D3]/50 transition-colors duration-200 whitespace-nowrap"
               >
-                Get Directions
-                <ExternalLink className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+                Open Map Place
               </a>
             </div>
           </Reveal>
 
           {/* Embedded Map */}
-          <Reveal delayMs={100} className="lg:col-span-7 flex">
+          <Reveal delayMs={80} className="lg:col-span-7 flex">
             <div className="w-full min-h-[340px] sm:min-h-[420px] rounded-xl overflow-hidden border border-[#E9E1D3] bg-[#E9E1D3]/50 relative">
               <iframe
                 title="Map showing Hotel Gulmarg near AMU Gate, Aligarh, Uttar Pradesh"

@@ -21,22 +21,39 @@ export const HOTEL_CONFIG = {
   },
   mapsUrl:
     'https://www.google.co.in/maps/place/Hotel+Gulmarg/@27.9175784,78.0701217,670m/data=!3m2!1e3!4b1!4m9!3m8!1s0x3974a4fdbdc42859:0xeec5420d3942f519!5m2!4m1!1i2!8m2!3d27.9175784!4d78.0726966',
+  directionsUrl:
+    'https://www.google.com/maps/dir/?api=1&destination=27.9175784,78.0726966',
   mapsEmbedUrl:
     'https://maps.google.com/maps?q=27.9175784,78.0726966&z=16&output=embed',
 
   /**
-   * Editable contact details — update these once confirmed with Hotel Gulmarg.
-   * When phone/whatsappDigits/email are left empty, the UI gracefully displays
-   * editable confirmation notices instead of fake contact details.
+   * Editable contact details — update these once verified with Hotel Gulmarg.
+   * Setting whatsappDigits (e.g. '9198XXXXXXXX', digits only) immediately activates
+   * direct WhatsApp enquiry links across the hero, room cards, contact form, and footer.
    */
   contact: {
     phoneDisplay: '+91 [Phone to be confirmed]',
-    phoneTel: '',
+    phoneTel: '', // e.g. '+9198XXXXXXXX'
     whatsappDigits: '', // e.g. '9198XXXXXXXX' (country code + number, digits only)
     emailDisplay: 'enquiries@[domain-to-be-confirmed]',
-    emailAddress: '',
+    emailAddress: '', // e.g. 'stay@hotelgulmarg.example'
   },
 };
+
+export const isWhatsAppConfigured = () =>
+  HOTEL_CONFIG.contact.whatsappDigits.replace(/\D/g, '').length >= 10;
+
+export const isPhoneConfigured = () =>
+  HOTEL_CONFIG.contact.phoneTel.replace(/\D/g, '').length >= 10;
+
+export const isEmailConfigured = () =>
+  HOTEL_CONFIG.contact.emailAddress.includes('@');
+
+export function buildWhatsAppLink(message: string): string | null {
+  const digits = HOTEL_CONFIG.contact.whatsappDigits.replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
 
 export const HOTEL_IMAGES = {
   hero: {

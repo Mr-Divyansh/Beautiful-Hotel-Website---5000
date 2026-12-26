@@ -1,7 +1,16 @@
-import { ExternalLink } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { ArrowUp, ExternalLink } from 'lucide-react';
 import { HOTEL_CONFIG, NAV_ITEMS } from '../config/hotel';
+import { useSmoothScroll } from './SmoothScrollProvider';
 
 export function Footer() {
+  const { scrollToTarget } = useSmoothScroll();
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    scrollToTarget(href);
+  };
+
   return (
     <footer className="bg-[#183D35] text-[#F8F6F0]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
@@ -10,7 +19,8 @@ export function Footer() {
           <div className="md:col-span-5">
             <a
               href="#home"
-              className="font-serif text-3xl font-medium tracking-tight text-white inline-block mb-4"
+              onClick={(e) => handleLinkClick(e, '#home')}
+              className="font-serif text-3xl font-medium tracking-tight text-white inline-block mb-4 hover:opacity-85 transition-opacity"
             >
               {HOTEL_CONFIG.name}
             </a>
@@ -30,6 +40,7 @@ export function Footer() {
                 <li key={item.href}>
                   <a
                     href={item.href}
+                    onClick={(e) => handleLinkClick(e, item.href)}
                     className="text-[#F8F6F0]/85 hover:text-white transition-colors"
                   >
                     {item.label}
@@ -61,9 +72,16 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#E9E1D3]/75">
+        <div className="pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#E9E1D3]/75">
           <p>© 2026 Hotel Gulmarg. All Rights Reserved.</p>
-          <p>{HOTEL_CONFIG.city}</p>
+          <a
+            href="#home"
+            onClick={(e) => handleLinkClick(e, '#home')}
+            className="inline-flex items-center gap-1.5 text-[#E9E1D3]/85 hover:text-white transition-colors self-start sm:self-auto"
+          >
+            Back to top
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </footer>

@@ -1,5 +1,9 @@
-import { ArrowUpRight } from 'lucide-react';
-import { HOTEL_IMAGES } from '../config/hotel';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import {
+  HOTEL_IMAGES,
+  buildWhatsAppLink,
+  isWhatsAppConfigured,
+} from '../config/hotel';
 import { HotelImage } from './HotelImage';
 import { Reveal } from './Reveal';
 
@@ -7,7 +11,14 @@ interface GatheringsProps {
   onEnquireEvents: (presetMessage: string) => void;
 }
 
+const EVENT_MESSAGE =
+  'Hello, I would like to enquire about event or gathering arrangements and availability at Hotel Gulmarg.';
+
 export function Gatherings({ onEnquireEvents }: GatheringsProps) {
+  const eventWaUrl = isWhatsAppConfigured()
+    ? buildWhatsAppLink(EVENT_MESSAGE)
+    : null;
+
   return (
     <section
       id="gatherings"
@@ -18,7 +29,7 @@ export function Gatherings({ onEnquireEvents }: GatheringsProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <Reveal variant="image" className="lg:col-span-7">
             <figure>
-              <div className="rounded-xl overflow-hidden border border-[#183D35]/10">
+              <div className="rounded-xl overflow-hidden border border-[#183D35]/12 bg-[#FFFFFF]">
                 <HotelImage
                   src={HOTEL_IMAGES.banquet.src}
                   alt={HOTEL_IMAGES.banquet.alt}
@@ -32,7 +43,7 @@ export function Gatherings({ onEnquireEvents }: GatheringsProps) {
             </figure>
           </Reveal>
 
-          <Reveal delayMs={100} className="lg:col-span-5">
+          <Reveal delayMs={80} className="lg:col-span-5">
             <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#183D35] mb-4">
               Experiences &amp; Gatherings
             </p>
@@ -47,19 +58,29 @@ export function Gatherings({ onEnquireEvents }: GatheringsProps) {
               touch with Hotel Gulmarg to enquire about event arrangements and
               availability.
             </p>
-            <button
-              type="button"
-              onClick={() =>
-                onEnquireEvents(
-                  'Hello, I would like to enquire about event or gathering arrangements and availability at Hotel Gulmarg.'
-                )
-              }
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 cursor-pointer whitespace-nowrap"
-            >
-              Enquire About Events
-              <ArrowUpRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-            </button>
-            <p className="mt-4 text-xs text-[#242824]/60 leading-relaxed">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onEnquireEvents(EVENT_MESSAGE)}
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3.5 rounded-md bg-[#183D35] text-[#F8F6F0] text-sm font-medium hover:bg-[#112D27] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+              >
+                Enquire About Events
+                <ArrowUpRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+              </button>
+
+              {eventWaUrl && (
+                <a
+                  href={eventWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3.5 rounded-md border border-[#183D35]/40 text-[#183D35] text-sm font-medium hover:border-[#183D35] hover:bg-[#F8F6F0]/60 transition-colors duration-200 whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )}
+            </div>
+            <p className="mt-5 text-xs text-[#242824]/60 leading-relaxed">
               Venue capacity, services, and arrangements are confirmed directly
               by the hotel upon enquiry.
             </p>

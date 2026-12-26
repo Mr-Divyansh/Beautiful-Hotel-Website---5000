@@ -7,6 +7,7 @@ interface HotelImageProps {
   className?: string;
   imgClassName?: string;
   loading?: 'eager' | 'lazy';
+  priority?: boolean;
   fallbackLabel?: string;
 }
 
@@ -16,9 +17,11 @@ export function HotelImage({
   className = '',
   imgClassName = '',
   loading = 'lazy',
+  priority = false,
   fallbackLabel = 'Hotel Gulmarg',
 }: HotelImageProps) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(priority);
 
   if (failed) {
     return (
@@ -39,11 +42,15 @@ export function HotelImage({
       <img
         src={src}
         alt={alt}
-        loading={loading}
-        decoding={loading === 'eager' ? 'sync' : 'async'}
+        loading={priority ? 'eager' : loading}
+        decoding={priority ? 'sync' : 'async'}
+        fetchPriority={priority ? 'high' : 'auto'}
         referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`w-full h-full object-cover ${imgClassName}`}
+        className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        } ${imgClassName}`}
       />
     </div>
   );

@@ -17,7 +17,7 @@ export function Facilities() {
       aria-labelledby="facilities-heading"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14 lg:mb-16">
+        <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 lg:mb-16">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#183D35] mb-4">
               Our Hospitality
@@ -39,15 +39,15 @@ export function Facilities() {
           {FACILITY_ITEMS.map((item, index) => {
             const Icon = ICON_MAP[item.icon];
             return (
-              <Reveal key={item.id} delayMs={index * 80} className="flex">
-                <article className="w-full p-7 rounded-xl bg-[#FFFFFF] border border-[#E9E1D3] flex flex-col transition-all duration-300 hover:border-[#A8B5A0] hover:shadow-[0_10px_28px_rgba(24,61,53,0.06)]">
-                  <div className="w-11 h-11 rounded-lg bg-[#E9E1D3]/65 text-[#183D35] flex items-center justify-center mb-6">
+              <Reveal key={item.id} delayMs={index * 55} className="flex">
+                <article className="w-full p-7 rounded-xl bg-[#FFFFFF] border border-[#E9E1D3] flex flex-col transition-all duration-300 hover:border-[#A8B5A0] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(24,61,53,0.06)]">
+                  <div className="w-11 h-11 rounded-lg bg-[#E9E1D3]/65 text-[#183D35] flex items-center justify-center mb-6 shrink-0">
                     <Icon className="w-5 h-5 stroke-[1.6]" aria-hidden="true" />
                   </div>
                   <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#183D35]/65 mb-2">
                     {item.statusNote}
                   </p>
-                  <h3 className="font-serif text-[1.4rem] font-medium leading-snug text-[#183D35] mb-3">
+                  <h3 className="font-serif text-[1.45rem] font-medium leading-snug text-[#183D35] mb-3">
                     {item.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#242824]/75">
