@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 
 interface HotelImageProps {
@@ -20,8 +20,16 @@ export function HotelImage({
   priority = false,
   fallbackLabel = 'Hotel Gulmarg',
 }: HotelImageProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(priority);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [src]);
 
   if (failed) {
     return (
@@ -40,6 +48,7 @@ export function HotelImage({
   return (
     <div className={`overflow-hidden bg-[#E9E1D3]/60 ${className}`}>
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         loading={priority ? 'eager' : loading}

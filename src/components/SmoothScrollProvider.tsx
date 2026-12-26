@@ -59,7 +59,23 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
     rafId = window.requestAnimationFrame(raf);
 
+    // Handle direct hash URL visits cleanly below sticky navbar
+    const initialHash = window.location.hash;
+    let hashTimer: number | undefined;
+    if (initialHash && initialHash.length > 1) {
+      const targetEl = document.getElementById(initialHash.slice(1));
+      if (targetEl) {
+        hashTimer = window.setTimeout(() => {
+          lenis.scrollTo(targetEl, {
+            offset: getHeaderOffset(),
+            duration: 0.75,
+          });
+        }, 80);
+      }
+    }
+
     return () => {
+      if (hashTimer !== undefined) window.clearTimeout(hashTimer);
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;

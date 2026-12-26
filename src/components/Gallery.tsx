@@ -114,6 +114,8 @@ export function Gallery() {
 
         <div
           key={activeCategory}
+          role="tabpanel"
+          aria-label={`${activeCategory} gallery photos`}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           {visibleItems.map((item, idx) => (
